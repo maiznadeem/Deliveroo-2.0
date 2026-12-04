@@ -111,10 +111,6 @@ module.exports = {
       // Read at runtime through expo-constants (screens/DeliveryScreen.js -> helpers/directions.js).
       googleMapsAndroidApiKey: process.env.GOOGLE_MAPS_ANDROID_API_KEY || undefined,
       androidCertSha1: process.env.ANDROID_CERT_SHA1 || undefined,
-      eas: {
-        projectId: 'b409764c-993f-40df-a553-20a72d2f93f2',
-      },
     },
-    owner: 'maiz-nadeem',
   },
 };

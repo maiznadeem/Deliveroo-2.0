@@ -39,7 +39,7 @@ Instead, access is controlled at Google: App Check (bot protection), the securit
   - JDK 17
   - the Android SDK, with CMake 3.31 or newer on Windows
   - Kotlin 2.4.0, set in `app.config.js` through `expo-build-properties`
-- **EAS isn't used.** `eas.json` and `extra.eas.projectId` are leftovers from 2023, and EAS Build and EAS Submit aren't part of the release process.
+- **EAS isn't used.** The 2023 Expo EAS project, with its expired build and the old `deliveroo.maiz` signing key, was deleted on 2026-12-05, and `eas.json` and the EAS project ID were removed from the repo.
 - **Distribution:** APKs are published only on [GitHub Releases](https://github.com/MaizNadeem/Deliveroo-2.0/releases). There's no Play Store listing and no iOS build.
 - **CPU types:** release builds contain `arm64-v8a` and `armeabi-v7a` only.
 - **Signing:**
