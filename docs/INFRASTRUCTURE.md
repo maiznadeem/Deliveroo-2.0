@@ -14,7 +14,7 @@ Deliveroo is a **Firebase-only Android app**. There is no server of its own: the
 | Android app | `com.himaiz.deliveroo`; its `google-services.json` comes from the Firebase console and is git-ignored |
 
 Services in use:
-- **Authentication:** email/password, and anonymous sign-in for the **Try the demo** button.
+- **Authentication (with Identity Platform):** email/password, and anonymous sign-in for the **Try the demo** button. The project was upgraded to Identity Platform on 2026-12-05 to turn on automatic clean-up of anonymous accounts. That upgrade is permanent; it costs nothing below 50,000 monthly active users.
 - **Cloud Firestore:** the default database, with collections `Restaurant`, `Dish`, `Categories` and `Featured`.
 - **Cloud Storage for Firebase:** the default bucket `deliveroo-2-c6550.firebasestorage.app` in `US-CENTRAL1`, holding WebP catalogue images under `restaurants/`, `categories/` and `dishes/`.
 - **App Check:** Play Integrity.
@@ -22,7 +22,7 @@ Services in use:
 
 Not in use:
 - **Cloud Functions:** none. The legacy `graphql` function from 2023 was deleted on 2026-11-22, along with its source bucket and Artifact Registry repository.
-- **Firebase Hosting:** the default site `deliveroo-2-c6550.web.app` exists but has nothing deployed, so it returns 404. It is kept as is: it costs nothing, and a project's default site can't be deleted.
+- **Firebase Hosting:** the default site `deliveroo-2-c6550.web.app` exists but has nothing deployed, so it returns 404. It is kept as is: it costs nothing, and a project's default site can't be deleted. It keeps at most 5 versions (`maxVersions`), so a future deploy can't pile up old versions.
 - **App Engine:** the default app exists only because of the old `appspot.com` bucket. It has no services and is kept as is: it costs nothing, it can't be deleted, and disabling App Engine on an older Firebase project can affect its Firestore database.
 - **Realtime Database:** none.
 
@@ -92,6 +92,21 @@ The script refuses to build a release if a QA switch (the App Check debug provid
   - `firestore.indexes.json` is therefore empty. Deploying indexes from it removes any composite index created by hand in the console.
 - **Catalogue data and images:** they're edited with the Firebase console, gcloud, or the Firestore REST API with an owner's credentials. Clients can never write.
 
+## Retention and cutoffs
+
+Nothing in this project grows without a limit:
+
+| What | Cutoff |
+| --- | --- |
+| Storage objects | Fixed catalogue of 42 WebP images, and clients can't upload. Deleted objects stay restorable for 7 days (soft delete), then are gone. |
+| Demo (anonymous) accounts | Deleted on sign-out, otherwise automatically 30 days after creation. |
+| Firestore | Catalogue only. Clients can't write, and there are no backups or point-in-time recovery (off by choice, for a $0 bill). |
+| Hosting versions | At most 5 kept. |
+| Cloud Logging | Google defaults: `_Default` 30 days, `_Required` (audit) 400 days. There are no sinks or exports. |
+| Routes API usage | 300 requests a day (quota), plus a $1 budget alert. |
+| Build artifacts | None in the cloud. There are no Cloud Functions, Artifact Registry repositories, App Engine versions or GitHub Actions. |
+| GitHub Releases | One release per app version, kept on purpose because Releases is where users download the APK. |
+
 ## Rollback
 
 | Part | How to roll back |
@@ -147,4 +162,4 @@ The old unrestricted browser key from the 2023 web app was deleted, and the web 
 
 - **Firestore** ([`firestore.rules`](../firestore.rules)): any signed-in user, including demo (anonymous) users, can read every document. Writes from clients are always denied.
 - **Storage** ([`storage.rules`](../storage.rules)): signed-in users can read; writes are always denied. Objects have no public download tokens, so images can only be fetched with an ID token (`Authorization: Firebase <idToken>`) plus an App Check token. See `components/StorageImage.js`.
-- **Demo accounts:** anonymous users are deleted when they sign out.
+- **Demo accounts:** anonymous users are deleted when they sign out. Any left behind, for example by uninstalling without signing out, are deleted automatically **30 days after creation** (Identity Platform `autodeleteAnonymousUsers`).
